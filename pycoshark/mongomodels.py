@@ -48,6 +48,7 @@ class BaseSystem(TypedDocument):
     type = StringField(choices=type_choices)
     meta_data = DictField()
 
+
 class CoverageSystem(BaseSystem):
     """
     CoverageSystem class.
@@ -76,16 +77,18 @@ class CoverageReport(TypedDocument):
 
     :property coverage_system_id: (:class:`~mongoengine.fields.ObjectIdField`) :class:`~pycoshark.mongomodels.CoverageSystem` id to which this coverage report belongs
     :property commit_id: (:class:`~mongoengine.fields.ObjectIdField`) :class:`~pycoshark.mongomodels.Commit` id to which this coverage report belongs
-    :property success: (:class:`~mongoengine.fields.EnumField`) success, failure, not_applicable
+    :property success: (:class:`~mongoengine.fields.StringField`) success, failure, not_applicable
     :property test_suite_type: (:class:`~mongoengine.fields.StringField`) type of the test suite, e.g., unit, integration, system
+    :property test_failures: (:class:`~mongoengine.fields.BooleanField`) True if tests failed, False if all passed, None if unknown/unexecuted
     """
 
     meta = {"indexes": ["coverage_system_id", "commit_id"]}
 
     coverage_system_id = ObjectIdField(required=True)
     commit_id = ObjectIdField(required=True)
-    success = EnumField(enum=("success", "failure", "not_applicable"), required=True)
+    success = StringField(choices=("success", "failure", "not_applicable"), required=True)
     test_suite_type = StringField()
+    test_failures = BooleanField(null=True)
 
 
 class LineCoverage(EmbeddedDocument):
@@ -172,6 +175,7 @@ class FileCoverage(TypedDocument):
     branches_found = IntField()
     branches_hit = IntField()
     branch_coverage = EmbeddedDocumentListField(BranchCoverage)
+
 
 class MailingSystem(BaseSystem):
     pass
