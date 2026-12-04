@@ -799,7 +799,7 @@ class IssueEvent(TypedDocument):
     external_id = StringField()
     issue_id = ObjectIdField()
     created_at = DateTimeField()
-    status = StringField(max_length=50)
+    status = StringField()
     author_id = ObjectIdField()
     commit_id = ObjectIdField()
 
