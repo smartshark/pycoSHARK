@@ -1525,3 +1525,51 @@ class StaticWarning(TypedDocument):
     file_id = ObjectIdField(required=True)
     linter = ListField(DictField())
     metrics = DictField()
+
+
+class AgentInducingResult(TypedDocument):
+    """
+    AgentInducingResult class.
+
+    Inherits from :class:`mongoengine.Document`.
+
+    Stores per-BFC investigation outcomes and traces from agentInducingSHARK.
+
+    Index: commit_id, vcs_system_id
+
+    ShardKey: commit_id, label
+
+    :property commit_id: (:class:`~mongoengine.fields.ObjectIdField`) :class:`~pycoshark.mongomodels.Commit` id of the bug-fixing commit
+    :property vcs_system_id: (:class:`~mongoengine.fields.ObjectIdField`) :class:`~pycoshark.mongomodels.VCSSystem` id to which this commit belongs
+    :property label: (:class:`~mongoengine.fields.StringField`) SmartSHARK label for this investigation
+    :property status: (:class:`~mongoengine.fields.StringField`) outcome status (`found`, `none`, `timeout`, or `budget_exceeded`)
+    :property bic_hashes: ((:class:`~mongoengine.fields.ListField` of (:class:`~mongoengine.fields.StringField`)) identified bug-inducing commit hashes
+    :property reasoning: (:class:`~mongoengine.fields.StringField`) parsed agent reasoning
+    :property raw_response: (:class:`~mongoengine.fields.StringField`) full raw response from Claude Code
+    :property model: (:class:`~mongoengine.fields.StringField`) model identifier used
+    :property effort: (:class:`~mongoengine.fields.StringField`) reasoning effort level used
+    :property duration_sec: (:class:`~mongoengine.fields.FloatField`) wall-clock duration in seconds
+    :property num_turns: (:class:`~mongoengine.fields.IntField`) number of agent turns
+    :property cost_usd: (:class:`~mongoengine.fields.FloatField`) reported cost in USD
+    :property created_at: (:class:`~mongoengine.fields.DateTimeField`) UTC timestamp when the result was stored
+    """
+
+    meta = {
+        "collection": "agent_inducing_result",
+        "indexes": ["commit_id", "vcs_system_id"],
+        "shard_key": ("commit_id", "label"),
+    }
+
+    commit_id = ObjectIdField(required=True)
+    vcs_system_id = ObjectIdField(required=True)
+    label = StringField(required=True, unique_with=["commit_id"])
+    status = StringField(required=True, choices=["found", "none", "timeout", "budget_exceeded"])
+    bic_hashes = ListField(StringField())
+    reasoning = StringField()
+    raw_response = StringField()
+    model = StringField()
+    effort = StringField()
+    duration_sec = FloatField()
+    num_turns = IntField()
+    cost_usd = FloatField()
+    created_at = DateTimeField(required=True)
