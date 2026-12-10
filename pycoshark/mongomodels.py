@@ -1583,9 +1583,9 @@ class GpuLinkResult(TypedDocument):
 
     Stores per-commit issue/PR linking audit records from gpuLinkSHARK.
 
-    Index: commit_id, vcs_system_id
+    Index: commit_id, vcs_system_id, issue_system_id
 
-    ShardKey: commit_id
+    ShardKey: commit_id, issue_system_id
 
     :property commit_id: (:class:`~mongoengine.fields.ObjectIdField`) :class:`~pycoshark.mongomodels.Commit` id
     :property vcs_system_id: (:class:`~mongoengine.fields.ObjectIdField`) :class:`~pycoshark.mongomodels.VCSSystem` id
@@ -1599,13 +1599,13 @@ class GpuLinkResult(TypedDocument):
 
     meta = {
         "collection": "gpu_link_result",
-        "indexes": ["commit_id", "vcs_system_id"],
-        "shard_key": ("commit_id",),
+        "indexes": ["commit_id", "vcs_system_id", "issue_system_id"],
+        "shard_key": ("commit_id", "issue_system_id"),
     }
 
-    commit_id = ObjectIdField(required=True, unique=True)
+    commit_id = ObjectIdField(required=True)
     vcs_system_id = ObjectIdField(required=True)
-    issue_system_id = ObjectIdField(required=True)
+    issue_system_id = ObjectIdField(required=True, unique_with=["commit_id"])
     linked_issue_ids = ListField(ObjectIdField())
     candidates = ListField(DictField())
     model = StringField(required=True)
