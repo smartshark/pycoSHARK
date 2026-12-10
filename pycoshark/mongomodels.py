@@ -1537,7 +1537,7 @@ class AgentInducingResult(TypedDocument):
 
     Index: commit_id, vcs_system_id
 
-    ShardKey: commit_id, label
+    ShardKey: commit_id, model, effort
 
     :property commit_id: (:class:`~mongoengine.fields.ObjectIdField`) :class:`~pycoshark.mongomodels.Commit` id of the bug-fixing commit
     :property vcs_system_id: (:class:`~mongoengine.fields.ObjectIdField`) :class:`~pycoshark.mongomodels.VCSSystem` id to which this commit belongs
@@ -1557,17 +1557,17 @@ class AgentInducingResult(TypedDocument):
     meta = {
         "collection": "agent_inducing_result",
         "indexes": ["commit_id", "vcs_system_id"],
-        "shard_key": ("commit_id", "label"),
+        "shard_key": ("commit_id", "model", "effort"),
     }
 
     commit_id = ObjectIdField(required=True)
     vcs_system_id = ObjectIdField(required=True)
-    label = StringField(required=True, unique_with=["commit_id"])
+    label = StringField(required=True)
     status = StringField(required=True, choices=["found", "none", "timeout", "budget_exceeded"])
     bic_hashes = ListField(StringField())
     reasoning = StringField()
     raw_response = StringField()
-    model = StringField()
+    model = StringField(unique_with=["commit_id", "effort"])
     effort = StringField()
     duration_sec = FloatField()
     num_turns = IntField()
