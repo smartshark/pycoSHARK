@@ -1573,3 +1573,41 @@ class AgentInducingResult(TypedDocument):
     num_turns = IntField()
     cost_usd = FloatField()
     created_at = DateTimeField(required=True)
+
+
+class GpuLinkResult(TypedDocument):
+    """
+    GpuLinkResult class.
+
+    Inherits from :class:`mongoengine.Document`.
+
+    Stores per-commit issue/PR linking audit records from gpuLinkSHARK.
+
+    Index: commit_id, vcs_system_id
+
+    ShardKey: commit_id
+
+    :property commit_id: (:class:`~mongoengine.fields.ObjectIdField`) :class:`~pycoshark.mongomodels.Commit` id
+    :property vcs_system_id: (:class:`~mongoengine.fields.ObjectIdField`) :class:`~pycoshark.mongomodels.VCSSystem` id
+    :property issue_system_id: (:class:`~mongoengine.fields.ObjectIdField`) :class:`~pycoshark.mongomodels.IssueSystem` id
+    :property linked_issue_ids: ((:class:`~mongoengine.fields.ListField` of (:class:`~mongoengine.fields.ObjectIdField`)) :class:`~pycoshark.mongomodels.Issue` ids linked to this commit
+    :property candidates: ((:class:`~mongoengine.fields.ListField` of (:class:`~mongoengine.fields.DictField`)) evaluated candidate decisions (external_id, issue_id, is_pull_request, probability, linked)
+    :property model: (:class:`~mongoengine.fields.StringField`) Clef model identifier used
+    :property threshold: (:class:`~mongoengine.fields.FloatField`) probability threshold applied
+    :property created_at: (:class:`~mongoengine.fields.DateTimeField`) UTC timestamp when the result was stored
+    """
+
+    meta = {
+        "collection": "gpu_link_result",
+        "indexes": ["commit_id", "vcs_system_id"],
+        "shard_key": ("commit_id",),
+    }
+
+    commit_id = ObjectIdField(required=True, unique=True)
+    vcs_system_id = ObjectIdField(required=True)
+    issue_system_id = ObjectIdField(required=True)
+    linked_issue_ids = ListField(ObjectIdField())
+    candidates = ListField(DictField())
+    model = StringField(required=True)
+    threshold = FloatField(required=True)
+    created_at = DateTimeField(required=True)
