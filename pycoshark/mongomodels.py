@@ -78,7 +78,7 @@ class CoverageReport(TypedDocument):
     :property coverage_system_id: (:class:`~mongoengine.fields.ObjectIdField`) :class:`~pycoshark.mongomodels.CoverageSystem` id to which this coverage report belongs
     :property commit_id: (:class:`~mongoengine.fields.ObjectIdField`) :class:`~pycoshark.mongomodels.Commit` id to which this coverage report belongs
     :property success: (:class:`~mongoengine.fields.StringField`) success, failure, not_applicable
-    :property test_suite_type: (:class:`~mongoengine.fields.StringField`) type of the test suite, e.g., unit, integration, system
+    :property test_suite_identifier: (:class:`~mongoengine.fields.StringField`) identifier of the test suite that produced this report, e.g., unit, integration or jest. Free-form, as projects may have one suite per test level, test runner, package or test configuration
     :property test_failures: (:class:`~mongoengine.fields.BooleanField`) True if tests failed, False if all passed, None if unknown/unexecuted
     """
 
@@ -87,7 +87,7 @@ class CoverageReport(TypedDocument):
     coverage_system_id = ObjectIdField(required=True)
     commit_id = ObjectIdField(required=True)
     success = StringField(choices=("success", "failure", "not_applicable"), required=True)
-    test_suite_type = StringField()
+    test_suite_identifier = StringField()
     test_failures = BooleanField(null=True)
 
 
