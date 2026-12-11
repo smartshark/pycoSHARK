@@ -1575,6 +1575,18 @@ class AgentInducingResult(TypedDocument):
     created_at = DateTimeField(required=True)
 
 
+class GpuLinkCandidate(EmbeddedDocument):
+    """
+    GpuLinkCandidate embedded document schema.
+
+    :property issue_id: (:class:`~mongoengine.fields.ObjectIdField`) :class:`~pycoshark.mongomodels.Issue` id referenced by number in the commit message
+    :property probability: (:class:`~mongoengine.fields.FloatField`) probability assigned by the model that the number refers to this Issue
+    """
+
+    issue_id = ObjectIdField(required=True)
+    probability = FloatField(required=True)
+
+
 class GpuLinkResult(TypedDocument):
     """
     GpuLinkResult class.
@@ -1590,8 +1602,7 @@ class GpuLinkResult(TypedDocument):
     :property commit_id: (:class:`~mongoengine.fields.ObjectIdField`) :class:`~pycoshark.mongomodels.Commit` id
     :property vcs_system_id: (:class:`~mongoengine.fields.ObjectIdField`) :class:`~pycoshark.mongomodels.VCSSystem` id
     :property issue_system_id: (:class:`~mongoengine.fields.ObjectIdField`) :class:`~pycoshark.mongomodels.IssueSystem` id
-    :property linked_issue_ids: ((:class:`~mongoengine.fields.ListField` of (:class:`~mongoengine.fields.ObjectIdField`)) :class:`~pycoshark.mongomodels.Issue` ids linked to this commit
-    :property candidates: ((:class:`~mongoengine.fields.ListField` of (:class:`~mongoengine.fields.DictField`)) evaluated candidate decisions (external_id, issue_id, is_pull_request, probability, linked)
+    :property candidates: ((:class:`~mongoengine.fields.EmbeddedDocumentListField` of (:class:`~pycoshark.mongomodels.GpuLinkCandidate`)) every :class:`~pycoshark.mongomodels.Issue` of this issue system that the commit message references by number, with the probability assigned by the model. A candidate is linked if its probability is at least `threshold`; the resulting links are stored in :class:`~pycoshark.mongomodels.Commit` `linked_issue_ids`
     :property model: (:class:`~mongoengine.fields.StringField`) Clef model identifier used
     :property threshold: (:class:`~mongoengine.fields.FloatField`) probability threshold applied
     :property created_at: (:class:`~mongoengine.fields.DateTimeField`) UTC timestamp when the result was stored
@@ -1606,8 +1617,7 @@ class GpuLinkResult(TypedDocument):
     commit_id = ObjectIdField(required=True)
     vcs_system_id = ObjectIdField(required=True)
     issue_system_id = ObjectIdField(required=True, unique_with=["commit_id"])
-    linked_issue_ids = ListField(ObjectIdField())
-    candidates = ListField(DictField())
+    candidates = EmbeddedDocumentListField(GpuLinkCandidate)
     model = StringField(required=True)
     threshold = FloatField(required=True)
     created_at = DateTimeField(required=True)
