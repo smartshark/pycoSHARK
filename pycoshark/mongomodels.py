@@ -1524,4 +1524,47 @@ class StaticWarning(TypedDocument):
     commit_id = ObjectIdField(required=True)
     file_id = ObjectIdField(required=True)
     linter = ListField(DictField())
-    metrics = DictField()
+    metrics = DictField()   
+
+class GpuLabelResult(TypedDocument):
+    """
+    GpuLabelResult class.
+
+    Inherits from :class:`mongoengine.Document`.
+
+    Stores per-issue classification audit records from gpuLabelSHARK.
+
+    Index: issue_id, issue_system_id, vcs_system_id
+
+    ShardKey: issue_id, model
+
+    :property issue_id: (:class:`~mongoengine.fields.ObjectIdField`) :class:`~pycoshark.mongomodels.Issue` id
+    :property issue_system_id: (:class:`~mongoengine.fields.ObjectIdField`) :class:`~pycoshark.mongomodels.IssueSystem` id
+    :property vcs_system_id: (:class:`~mongoengine.fields.ObjectIdField`) :class:`~pycoshark.mongomodels.VCSSystem` id
+    :property predicted_label_id: (:class:`~mongoengine.fields.IntField`) predicted class index from the classifier
+    :property predicted_label: (:class:`~mongoengine.fields.StringField`) resolved predicted label name
+    :property probabilities: (:class:`~mongoengine.fields.DictField`) class-to-probability mapping from softmax output
+    :property is_bugfix: (:class:`~mongoengine.fields.BooleanField`) whether the issue was classified as a bugfix
+    :property model: (:class:`~mongoengine.fields.StringField`) HuggingFace model identifier used
+    :property max_length: (:class:`~mongoengine.fields.IntField`) maximum tokenized input length used
+    :property batch_size: (:class:`~mongoengine.fields.IntField`) evaluation batch size used
+    :property created_at: (:class:`~mongoengine.fields.DateTimeField`) UTC timestamp when the result was stored
+    """
+
+    meta = {
+        "collection": "gpu_label_result",
+        "indexes": ["issue_id", "issue_system_id", "vcs_system_id"],
+        "shard_key": ("issue_id", "model"),
+    }
+
+    issue_id = ObjectIdField(required=True)
+    issue_system_id = ObjectIdField(required=True)
+    vcs_system_id = ObjectIdField(required=True)
+    predicted_label_id = IntField(required=True)
+    predicted_label = StringField(required=True)
+    probabilities = DictField()
+    is_bugfix = BooleanField(required=True)
+    model = StringField(required=True, unique_with=["issue_id"])
+    max_length = IntField(required=True)
+    batch_size = IntField(required=True)
+    created_at = DateTimeField(required=True)
