@@ -1543,10 +1543,10 @@ class AgentInducingResult(TypedDocument):
     :property vcs_system_id: (:class:`~mongoengine.fields.ObjectIdField`) :class:`~pycoshark.mongomodels.VCSSystem` id to which this commit belongs
     :property label: (:class:`~mongoengine.fields.StringField`) SmartSHARK label for this investigation
     :property status: (:class:`~mongoengine.fields.StringField`) outcome status (`found`, `none`, `timeout`, or `budget_exceeded`)
-    :property bic_hashes: ((:class:`~mongoengine.fields.ListField` of (:class:`~mongoengine.fields.StringField`)) identified bug-inducing commit hashes
+    :property bic_hashes: ((:class:`~mongoengine.fields.ListField` of (:class:`~mongoengine.fields.StringField`)) identified bug-inducing commit hashes; non-empty only if `status` is `found`. Empty for `none` (the agent found no bug-inducing commit) and for `timeout` and `budget_exceeded` (the investigation did not finish)
     :property reasoning: (:class:`~mongoengine.fields.StringField`) parsed agent reasoning
     :property raw_response: (:class:`~mongoengine.fields.StringField`) full raw response from Claude Code
-    :property model: (:class:`~mongoengine.fields.StringField`) model identifier used
+    :property model: (:class:`~mongoengine.fields.StringField`) full model identifier used by the agent (e.g. `claude-sonnet-4-5-20250929`), not an alias such as `sonnet` that resolves to different models over time
     :property effort: (:class:`~mongoengine.fields.StringField`) reasoning effort level used
     :property duration_sec: (:class:`~mongoengine.fields.FloatField`) wall-clock duration in seconds
     :property num_turns: (:class:`~mongoengine.fields.IntField`) number of agent turns
@@ -1567,8 +1567,8 @@ class AgentInducingResult(TypedDocument):
     bic_hashes = ListField(StringField())
     reasoning = StringField()
     raw_response = StringField()
-    model = StringField(unique_with=["commit_id", "effort"])
-    effort = StringField()
+    model = StringField(required=True, unique_with=["commit_id", "effort"])
+    effort = StringField(required=True)
     duration_sec = FloatField()
     num_turns = IntField()
     cost_usd = FloatField()
