@@ -124,20 +124,20 @@ class BranchCoverage(EmbeddedDocument):
     BranchCoverage class.
     Inherits from :class:`mongoengine.EmbeddedDocument`
 
-    Mirrors an LCOV ``BRDA:<line>,<block>,<branch>,<taken>`` record. Field names follow LCOV:
-    lines and functions are *hit* (executed), branches are *taken* (control flow followed this
-    branch out of a decision point).
+    Mirrors an LCOV ``BRDA:<line>,<block>,<branch>,<taken>`` record. LCOV's ``taken`` is stored as
+    ``hits`` for consistency with :class:`~pycoshark.mongomodels.LineCoverage` and
+    :class:`~pycoshark.mongomodels.FunctionCoverage`.
 
     :property line_number: (:class:`~mongoengine.fields.IntField`) line number in the file where the branch starts
     :property block_number: (:class:`~mongoengine.fields.IntField`) block number in the line
     :property branch_number: (:class:`~mongoengine.fields.IntField`) branch number in the block
-    :property taken: (:class:`~mongoengine.fields.IntField`) number of times this branch was taken. LCOV's ``-`` (the block containing the branch was never executed) is stored as 0, as the LCOV parser used by coverageSHARK does not distinguish it from a branch that was not taken
+    :property hits: (:class:`~mongoengine.fields.IntField`) number of times this branch was taken (LCOV ``taken``). LCOV's ``-`` (the block containing the branch was never executed) is stored as 0, as the LCOV parser used by coverageSHARK does not distinguish it from a branch that was not taken
     """
 
     line_number = IntField(required=True)
     block_number = IntField(required=True)
     branch_number = IntField(required=True)
-    taken = IntField(required=True)
+    hits = IntField(required=True)
 
 
 class FileCoverage(TypedDocument):
@@ -158,7 +158,7 @@ class FileCoverage(TypedDocument):
     :property functions_hit: (:class:`~mongoengine.fields.IntField`) number of functions executed at least once (LCOV ``FNH``), i.e., functions with :attr:`~pycoshark.mongomodels.FunctionCoverage.hits` > 0
     :property function_coverage: (:class:`~mongoengine.fields.EmbeddedDocumentListField` of :class:`~pycoshark.mongomodels.FunctionCoverage`) list of function coverages for this file
     :property branches_found: (:class:`~mongoengine.fields.IntField`) number of branches found in the file
-    :property branches_hit: (:class:`~mongoengine.fields.IntField`) number of branches taken at least once (LCOV ``BRH``), i.e., branches with :attr:`~pycoshark.mongomodels.BranchCoverage.taken` > 0
+    :property branches_hit: (:class:`~mongoengine.fields.IntField`) number of branches taken at least once (LCOV ``BRH``), i.e., branches with :attr:`~pycoshark.mongomodels.BranchCoverage.hits` > 0
     :property branch_coverage: (:class:`~mongoengine.fields.EmbeddedDocumentListField` of :class:`~pycoshark.mongomodels.BranchCoverage`) list of branch coverages for this file
     """
 
