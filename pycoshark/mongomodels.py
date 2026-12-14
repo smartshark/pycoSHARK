@@ -1138,6 +1138,8 @@ class Refactoring(TypedDocument):
     :property hunks: ((:class:`~mongoengine.fields.ListField` of (:class:`~mongoengine.fields.DictField`)) The hunks that were detected.
     """
 
+    meta = {"indexes": [("commit_id", "detection_tool")]}
+
     # PK: _id
     ce_state = DictField()
     commit_id = ObjectIdField()
