@@ -694,6 +694,7 @@ class Issue(TypedDocument):
     :property components: ((:class:`~mongoengine.fields.ListField` of (:class:`~mongoengine.fields.StringField`))  list, which componenets are affected
     :property labels: ((:class:`~mongoengine.fields.ListField` of (:class:`~mongoengine.fields.StringField`))  list of labels for this issue
     :property issue_type_manual: (:class:`~mongoengine.fields.DictField`) for manual issue types for this issue, contains information about the issue_type and the author, the author is the key and the issue_type is the value
+    :property issue_type_predicted: (:class:`~mongoengine.fields.DictField`) predicted issue types for this issue, the model name is the key and the predicted issue_type is the value
     :property issue_type_verified: (:class:`~mongoengine.fields.StringField`) verified issue_type of the issue; source is manual issue types
     :property resolution: (:class:`~mongoengine.fields.StringField`) resolution for this issue
     :property fix_versions: ((:class:`~mongoengine.fields.ListField` of (:class:`~mongoengine.fields.StringField`))  list of versions on which this issue is fixed
@@ -727,6 +728,7 @@ class Issue(TypedDocument):
     components = ListField(StringField())
     labels = ListField(StringField())
     issue_type_manual = DictField()
+    issue_type_predicted = DictField()
     issue_type_verified = StringField()
     resolution = StringField()
     fix_versions = ListField(StringField())
@@ -1559,7 +1561,7 @@ class GpuLabelResult(TypedDocument):
 
     issue_id = ObjectIdField(required=True)
     issue_system_id = ObjectIdField(required=True)
-    vcs_system_id = ObjectIdField(required=True)
+    vcs_system_id = ObjectIdField()
     predicted_label_id = IntField(required=True)
     predicted_label = StringField(required=True)
     probabilities = DictField()
