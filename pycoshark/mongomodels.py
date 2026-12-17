@@ -1536,13 +1536,12 @@ class GpuLabelResult(TypedDocument):
 
     Stores per-issue classification audit records from gpuLabelSHARK.
 
-    Index: issue_id, issue_system_id, vcs_system_id
+    Index: issue_id, issue_system_id
 
     ShardKey: issue_id, model
 
     :property issue_id: (:class:`~mongoengine.fields.ObjectIdField`) :class:`~pycoshark.mongomodels.Issue` id
     :property issue_system_id: (:class:`~mongoengine.fields.ObjectIdField`) :class:`~pycoshark.mongomodels.IssueSystem` id
-    :property vcs_system_id: (:class:`~mongoengine.fields.ObjectIdField`) :class:`~pycoshark.mongomodels.VCSSystem` id
     :property predicted_label_id: (:class:`~mongoengine.fields.IntField`) predicted class index from the classifier
     :property predicted_label: (:class:`~mongoengine.fields.StringField`) resolved predicted label name
     :property probabilities: (:class:`~mongoengine.fields.DictField`) class-to-probability mapping from softmax output
@@ -1555,13 +1554,12 @@ class GpuLabelResult(TypedDocument):
 
     meta = {
         "collection": "gpu_label_result",
-        "indexes": ["issue_id", "issue_system_id", "vcs_system_id"],
+        "indexes": ["issue_id", "issue_system_id"],
         "shard_key": ("issue_id", "model"),
     }
 
     issue_id = ObjectIdField(required=True)
     issue_system_id = ObjectIdField(required=True)
-    vcs_system_id = ObjectIdField()
     predicted_label_id = IntField(required=True)
     predicted_label = StringField(required=True)
     probabilities = DictField()
